@@ -51,6 +51,10 @@ export default function Dashboard({ user, onLogout }) {
     const wsUrl = BACKEND_URL.replace('https://', 'wss://').replace('http://', 'ws://');
     const ws = new WebSocket(`${wsUrl}/ws`);
     
+    ws.onopen = () => {
+      console.log('WebSocket connected');
+    };
+    
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
       
@@ -64,7 +68,12 @@ export default function Dashboard({ user, onLogout }) {
       }
     };
     
-    ws.onerror = () => {
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+    
+    ws.onclose = () => {
+      console.log('WebSocket closed, reconnecting...');
       setTimeout(connectWebSocket, 5000);
     };
     
